@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login — InstaScan{% endblock %}
+
+{% block content %}
+<div style="max-width: 420px; margin: 2rem auto;">
+  <div class="card">
+    <div class="card-header text-center">
+      <div style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.4rem;color:#fff;">
+        <i class="fas fa-shield-halved"></i>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Login to continue analyzing profiles</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label">Username or Email</label>
+        <input type="text" name="username" class="form-control" placeholder="yourname" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <div class="flex items-center justify-between mb-2" style="font-size:.85rem;">
+        <label class="flex items-center gap-2" style="cursor:pointer; color: var(--muted);">
+          <input type="checkbox" name="remember"> Remember me
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        <i class="fas fa-arrow-right-to-bracket"></i> Login
+      </button>
+    </form>
+
+    <p class="text-center text-muted mt-3" style="font-size:.9rem;">
+      Don't have an account? <a href="{{ url_for('signup') }}" style="color: var(--accent2); text-decoration:none;">Sign up</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

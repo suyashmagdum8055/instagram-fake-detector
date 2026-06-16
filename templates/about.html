@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}About the Project — InstaScan{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+
+  <div style="text-align:center; padding: 1rem 0 2rem;">
+    <div style="display:inline-flex; align-items:center; gap:8px; background: var(--surface2); border:1px solid var(--border); border-radius:30px; padding:6px 16px; font-size:.8rem; color: var(--muted); margin-bottom:1.25rem;">
+      <i class="fas fa-circle-info" style="color: var(--accent2);"></i> About This Project
+    </div>
+    <h1 style="font-size: 2.1rem; font-weight: 800; line-height:1.2;">
+      Why InstaScan Exists
+    </h1>
+    <p class="text-muted mt-1" style="font-size: 1rem; max-width: 600px; margin: 0.75rem auto 0;">
+      A machine learning system built to help everyday Instagram users tell real
+      accounts apart from fake, bot, and scam profiles &mdash; before any harm is done.
+    </p>
+  </div>
+
+  <!-- THE PROBLEM -->
+  <div class="card">
+    <div class="card-header">
+      <h2><i class="fas fa-triangle-exclamation" style="color: var(--orange);"></i> The Problem</h2>
+    </div>
+    <p style="font-size: .95rem; color: var(--text);">
+      Instagram has over two billion active users, and a meaningful share of
+      that traffic comes from fake accounts: bots used to inflate follower
+      counts, scam profiles that impersonate brands or celebrities to run
+      fraud schemes, catfishing accounts built for romance scams, and
+      automated spam accounts that flood comment sections with phishing
+      links. Most people have no reliable way to check whether a profile that
+      just followed them, messaged them, or commented on their post is
+      genuine. The signals that usually give a fake account away &mdash; a
+      strange follower/following ratio, no profile picture, an empty bio, a
+      username stuffed with random digits &mdash; are easy for a trained eye
+      to catch individually, but humans are inconsistent at weighing all of
+      them together at a glance. That inconsistency is exactly the gap this
+      project tries to close.
+    </p>
+  </div>
+
+  <!-- THE SOLUTION -->
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2><i class="fas fa-brain" style="color: var(--accent2);"></i> The Solution</h2>
+    </div>
+    <p style="font-size: .95rem; color: var(--text);">
+      InstaScan is a web application that takes the public details of any
+      Instagram profile &mdash; username, full name, bio, post count,
+      follower count, following count, whether it has a profile picture, is
+      private, and whether it links to an external site &mdash; and runs them
+      through a trained <strong>XGBoost</strong> classification model. The
+      model was trained on a labeled dataset of real and fake Instagram
+      profiles and learned the statistical patterns that separate the two
+      classes, patterns far more subtle than any single rule could capture
+      alone.
+    </p>
+    <p style="font-size: .95rem; color: var(--text); margin-top: .85rem;">
+      Rather than just outputting "fake" or "real", the app layers a
+      transparent rule-based explanation on top of the ML prediction: it
+      surfaces the specific red flags (no profile photo, suspicious
+      follower/following ratio, digit-heavy username, no bio, posts with no
+      followers) and green flags (active posting history, established
+      follower base, detailed bio, verified external link) that contributed
+      to the result, then converts everything into a single, easy-to-read
+      risk score and risk level &mdash; Low, Medium, High, or Critical.
+    </p>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2><i class="fas fa-gears" style="color: var(--green);"></i> How It Works</h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap: 1rem;">
+      <div class="flex gap-3">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2); flex-shrink:0;">1</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem;">You enter profile details</div>
+          <div class="text-muted" style="font-size:.85rem;">Username, name, bio, post/follower/following counts, and three quick toggles &mdash; all info visible on any public Instagram profile.</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2); flex-shrink:0;">2</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem;">Features are engineered</div>
+          <div class="text-muted" style="font-size:.85rem;">The backend computes 11 numeric features &mdash; digit ratios, name/username similarity, bio length, and more &mdash; exactly as the model was trained to expect them.</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2); flex-shrink:0;">3</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem;">The XGBoost model predicts</div>
+          <div class="text-muted" style="font-size:.85rem;">The model classifies the profile as Real or Fake and returns a confidence score based on probability.</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2); flex-shrink:0;">4</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem;">You get a full breakdown</div>
+          <div class="text-muted" style="font-size:.85rem;">Risk score, risk level, red/green flags, and clear recommendations &mdash; saved to your personal scan history so you can track patterns over time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHO IT HELPS -->
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2><i class="fas fa-users" style="color: var(--pink);"></i> Who This Helps</h2>
+    </div>
+    <div class="form-row">
+      <div>
+        <div style="font-weight:600; font-size:.92rem; margin-bottom:4px;"><i class="fas fa-user-shield" style="color:var(--accent2);"></i> Everyday Instagram Users</div>
+        <p class="text-muted" style="font-size:.85rem;">Quickly vet a new follower, a DM sender, or a "brand ambassador" offer before responding or sharing any personal information.</p>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:.92rem; margin-bottom:4px;"><i class="fas fa-heart-crack" style="color:var(--pink);"></i> People Avoiding Romance Scams</div>
+        <p class="text-muted" style="font-size:.85rem;">Catfishing accounts often share the exact patterns this model is trained on &mdash; sparse bios, mismatched names, and unnatural follow ratios.</p>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:.92rem; margin-bottom:4px;"><i class="fas fa-store" style="color:var(--green);"></i> Small Businesses &amp; Creators</div>
+        <p class="text-muted" style="font-size:.85rem;">Screen "influencers" or potential collaborators to avoid paying for engagement that comes from bot followers.</p>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:.92rem; margin-bottom:4px;"><i class="fas fa-graduation-cap" style="color:var(--orange);"></i> Students &amp; Researchers</div>
+        <p class="text-muted" style="font-size:.85rem;">A practical, working reference implementation of an ML classification pipeline wired into a real full-stack web app.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVELOPER -->
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2><i class="fas fa-code" style="color: var(--accent2);"></i> About the Developer</h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff; flex-shrink:0;">
+        SM
+      </div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem;">Suyash Magdum</div>
+        <div class="text-muted" style="font-size:.85rem;">
+          <i class="fas fa-envelope"></i> <a href="mailto:smmagdum9@gmail.com" style="color: var(--accent2); text-decoration:none;">smmagdum9@gmail.com</a>
+        </div>
+      </div>
+    </div>
+    <p style="font-size: .92rem; color: var(--text); margin-top: 1rem;">
+      InstaScan was built end-to-end by Suyash Magdum &mdash; from collecting
+      and preparing the training data, to engineering the feature set, training
+      and tuning the XGBoost classifier, and building the complete Flask web
+      application around it (authentication, database-backed scan history,
+      dashboard analytics, and the prediction interface itself). The goal
+      throughout was to turn a machine learning model from a notebook
+      experiment into a tool a non-technical person could actually open in a
+      browser and use to protect themselves.
+    </p>
+    <a href="mailto:smmagdum9@gmail.com" class="btn btn-primary mt-2">
+      <i class="fas fa-paper-plane"></i> Get in Touch
+    </a>
+  </div>
+
+</div>
+{% endblock %}

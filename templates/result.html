@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Result for @{{ profile_data.username }} — InstaScan{% endblock %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 0 auto;">
+
+  <!-- Verdict Card -->
+  <div class="card text-center" style="border-color: {% if analysis.is_fake %}rgba(239,68,68,.4){% else %}rgba(16,185,129,.4){% endif %};">
+    <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;
+      background: {% if analysis.is_fake %}rgba(239,68,68,.15){% else %}rgba(16,185,129,.15){% endif %};
+      color: {% if analysis.is_fake %}var(--red){% else %}var(--green){% endif %};">
+      <i class="fas {% if analysis.is_fake %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+    </div>
+    <h2 style="font-size:1.6rem;">@{{ profile_data.username }}</h2>
+    <div class="flex gap-2 justify-between" style="justify-content:center; margin: 1rem 0;">
+      <span class="badge {% if analysis.is_fake %}badge-fake{% else %}badge-real{% endif %}" style="font-size:.95rem; padding: 6px 16px;">
+        <i class="fas {% if analysis.is_fake %}fa-robot{% else %}fa-user-check{% endif %}"></i>
+        {{ analysis.prediction }} Profile
+      </span>
+    </div>
+    <p class="text-muted">Model Confidence: <strong style="color: var(--text);">{{ (analysis.confidence * 100) | round(1) }}%</strong></p>
+
+    <div class="mt-3" style="max-width:380px; margin:0 auto;">
+      <div class="flex justify-between text-muted" style="font-size:.8rem; margin-bottom:6px;">
+        <span>Risk Score</span>
+        <span class="badge badge-{{ analysis.risk_level | lower }}">{{ analysis.risk_level }}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ analysis.risk_score }}%; background: {% if analysis.risk_level == 'Low' %}var(--green){% elif analysis.risk_level == 'Medium' %}var(--orange){% else %}var(--red){% endif %};"></div>
+      </div>
+      <p class="text-center text-muted mt-1" style="font-size:.8rem;">{{ analysis.risk_score }}/100</p>
+    </div>
+  </div>
+
+  <!-- Profile Summary -->
+  <div class="card mt-3">
+    <div class="card-header"><h2 style="font-size:1.1rem;">Profile Summary</h2></div>
+    <div class="form-row-3">
+      <div class="text-center">
+        <div class="stat-val" style="font-size:1.4rem;">{{ profile_data.posts }}</div>
+        <div class="stat-lbl">Posts</div>
+      </div>
+      <div class="text-center">
+        <div class="stat-val" style="font-size:1.4rem;">{{ profile_data.followers }}</div>
+        <div class="stat-lbl">Followers</div>
+      </div>
+      <div class="text-center">
+        <div class="stat-val" style="font-size:1.4rem;">{{ profile_data.following }}</div>
+        <div class="stat-lbl">Following</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Red Flags -->
+  {% if analysis.red_flags %}
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2 style="font-size:1.1rem; color: var(--red);"><i class="fas fa-flag"></i> Red Flags ({{ analysis.red_flags | length }})</h2>
+    </div>
+    {% for flag in analysis.red_flags %}
+    <div class="flex gap-3" style="padding: 10px 0; border-bottom: 1px solid rgba(42,42,58,.4);">
+      <i class="fas fa-circle-exclamation" style="color: var(--red); margin-top:3px;"></i>
+      <div>
+        <div style="font-weight:600; font-size:.92rem;">{{ flag.message }}</div>
+        <div class="text-muted" style="font-size:.82rem;">{{ flag.reason }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Green Flags -->
+  {% if analysis.green_flags %}
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2 style="font-size:1.1rem; color: var(--green);"><i class="fas fa-flag"></i> Positive Indicators ({{ analysis.green_flags | length }})</h2>
+    </div>
+    {% for flag in analysis.green_flags %}
+    <div class="flex gap-3" style="padding: 10px 0; border-bottom: 1px solid rgba(42,42,58,.4);">
+      <i class="fas fa-circle-check" style="color: var(--green); margin-top:3px;"></i>
+      <div>
+        <div style="font-weight:600; font-size:.92rem;">{{ flag.message }}</div>
+        <div class="text-muted" style="font-size:.82rem;">{{ flag.reason }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Recommendations -->
+  <div class="card mt-3">
+    <div class="card-header"><h2 style="font-size:1.1rem;"><i class="fas fa-lightbulb" style="color: var(--orange);"></i> Recommendations</h2></div>
+    {% for rec in analysis.recommendations %}
+    <div class="flex gap-2" style="padding: 6px 0; font-size: .9rem;">
+      <i class="fas fa-angle-right text-muted" style="margin-top:4px;"></i> {{ rec }}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="flex gap-2 mt-3">
+    <a href="{{ url_for('predict') }}" class="btn btn-outline btn-full"><i class="fas fa-arrow-rotate-left"></i> Analyze Another</a>
+    <a href="{{ url_for('history') }}" class="btn btn-primary btn-full"><i class="fas fa-clock-rotate-left"></i> View History</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — InstaScan{% endblock %}
+
+{% block content %}
+<div style="max-width: 880px; margin: 0 auto;">
+
+  <div style="text-align:center; padding: 1rem 0 2rem;">
+    <div style="display:inline-flex; align-items:center; gap:8px; background: var(--surface2); border:1px solid var(--border); border-radius:30px; padding:6px 16px; font-size:.8rem; color: var(--muted); margin-bottom:1.25rem;">
+      <i class="fas fa-envelope" style="color: var(--accent2);"></i> Get In Touch
+    </div>
+    <h1 style="font-size: 2.1rem; font-weight: 800;">Contact Us</h1>
+    <p class="text-muted mt-1" style="font-size: 1rem; max-width: 540px; margin: 0.75rem auto 0;">
+      Found a bug, have a feature idea, or just want to talk about the model?
+      Send a message below or email us directly.
+    </p>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem;" id="contactGrid">
+
+    <!-- FORM -->
+    <div class="card">
+      <div class="card-header">
+        <h2 style="font-size:1.1rem;">Send a Message</h2>
+        <p>We typically respond within a day or two.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('contact') }}" id="contactForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Jane Doe"
+                   value="{{ current_user.username if current_user.is_authenticated else '' }}" required maxlength="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Email</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com"
+                   value="{{ current_user.email if current_user.is_authenticated else '' }}" required maxlength="120">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select name="subject" class="form-control">
+            <option value="General Question">General Question</option>
+            <option value="Bug Report">Bug Report</option>
+            <option value="Feature Request">Feature Request</option>
+            <option value="Model Accuracy Feedback">Model Accuracy Feedback</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea name="message" class="form-control" rows="5" placeholder="Tell us what's on your mind..." required maxlength="2000" style="min-height: 130px;"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="contactSubmitBtn">
+          <i class="fas fa-paper-plane"></i> Send Message
+        </button>
+      </form>
+    </div>
+
+    <!-- SIDE INFO -->
+    <div style="display:flex; flex-direction:column; gap: 1.25rem;">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom: 1rem;">
+          <div style="width:42px;height:42px;border-radius:10px;background:rgba(124,58,237,.15);color:var(--accent2);display:flex;align-items:center;justify-content:center; flex-shrink:0;">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:.92rem;">Email</div>
+            <a href="mailto:smmagdum9@gmail.com" style="color: var(--accent2); text-decoration:none; font-size:.85rem;">smmagdum9@gmail.com</a>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom: 1rem;">
+          <div style="width:42px;height:42px;border-radius:10px;background:rgba(236,72,153,.15);color:var(--pink);display:flex;align-items:center;justify-content:center; flex-shrink:0;">
+            <i class="fas fa-user"></i>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:.92rem;">Developer</div>
+            <div class="text-muted" style="font-size:.85rem;">Suyash Magdum</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px;height:42px;border-radius:10px;background:rgba(16,185,129,.15);color:var(--green);display:flex;align-items:center;justify-content:center; flex-shrink:0;">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:.92rem;">Response Time</div>
+            <div class="text-muted" style="font-size:.85rem;">Usually within 24&ndash;48 hours</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:.95rem; margin-bottom: .75rem;"><i class="fas fa-circle-question" style="color:var(--orange);"></i> Quick Answers</h3>
+        <div style="font-size:.83rem; color: var(--muted); display:flex; flex-direction:column; gap:.6rem;">
+          <p><strong style="color:var(--text);">Is my data stored?</strong><br>Only the profile data you submit for analysis is saved to your private scan history. We don't access real Instagram accounts or scrape live data.</p>
+          <p><strong style="color:var(--text);">How accurate is the model?</strong><br>It's trained on labeled real/fake account data and gives a confidence score with every result &mdash; always read the full breakdown, not just the verdict.</p>
+          <p><strong style="color:var(--text);">Can I request a feature?</strong><br>Yes &mdash; use the form or email directly. Most requests are read personally by the developer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    #contactGrid { grid-template-columns: 1fr !important; }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('contactForm').addEventListener('submit', function() {
+  const btn = document.getElementById('contactSubmitBtn');
+  btn.innerHTML = '<div class="spinner"></div> Sending...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

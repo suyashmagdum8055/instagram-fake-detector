@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}InstaScan — Fake Profile Detector{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --accent-glow: rgba(124,58,237,0.25);
+      --pink: #ec4899;
+      --orange: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text);
+      font-weight: 800; font-size: 1.2rem;
+    }
+    .nav-brand .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: #fff;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500;
+      padding: 6px 14px; border-radius: 8px;
+      transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--surface2); }
+    .btn-nav {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff !important;
+      padding: 7px 18px !important;
+      border-radius: 8px !important;
+    }
+    .btn-nav:hover { opacity: .85; }
+
+    /* FLASH */
+    .flash-container { padding: 0 2rem; max-width: 1100px; margin: 1rem auto 0; }
+    .flash {
+      padding: 12px 16px; border-radius: var(--radius);
+      margin-bottom: 8px; font-size: .9rem;
+      display: flex; align-items: center; gap: 10px;
+      border: 1px solid;
+    }
+    .flash.success { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.3); color: #6ee7b7; }
+    .flash.error   { background: rgba(239,68,68,.1);  border-color: rgba(239,68,68,.3);  color: #fca5a5; }
+    .flash.info    { background: rgba(124,58,237,.1); border-color: rgba(124,58,237,.3); color: #c4b5fd; }
+
+    /* MAIN */
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+    .card-header {
+      margin-bottom: 1.5rem;
+    }
+    .card-header h2 { font-size: 1.4rem; font-weight: 700; }
+    .card-header p  { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+      display: block; font-size: .85rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .form-control {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: .95rem;
+      font-family: inherit;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-control::placeholder { color: #4a4a6a; }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* TOGGLE */
+    .toggle-group {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .toggle-label { font-size: .9rem; color: var(--text); }
+    .toggle-sub   { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+    .toggle {
+      position: relative; width: 44px; height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: #2a2a3a; border-radius: 24px; cursor: pointer;
+      transition: .3s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; left: 3px; top: 3px;
+      transition: .3s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px; border-radius: 10px; font-size: .95rem;
+      font-weight: 600; font-family: inherit; cursor: pointer;
+      border: none; transition: all .2s; text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+    .btn-danger:hover { background: rgba(239,68,68,.25); }
+    .btn-full { width: 100%; justify-content: center; }
+    .btn-lg { padding: 14px 28px; font-size: 1rem; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 20px; font-size: .78rem; font-weight: 600;
+    }
+    .badge-fake     { background: rgba(239,68,68,.15);  color: var(--red);    border: 1px solid rgba(239,68,68,.3); }
+    .badge-real     { background: rgba(16,185,129,.15); color: var(--green);  border: 1px solid rgba(16,185,129,.3); }
+    .badge-low      { background: rgba(16,185,129,.15); color: var(--green);  border: 1px solid rgba(16,185,129,.3); }
+    .badge-medium   { background: rgba(245,158,11,.15); color: var(--orange); border: 1px solid rgba(245,158,11,.3); }
+    .badge-high     { background: rgba(239,68,68,.15);  color: var(--red);    border: 1px solid rgba(239,68,68,.3); }
+    .badge-critical { background: rgba(239,68,68,.25);  color: #ff6b6b;       border: 1px solid rgba(239,68,68,.5); }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .stat-card .stat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; margin-bottom: 12px;
+    }
+    .stat-card .stat-val { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .stat-card .stat-lbl { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 10px 16px; text-align: left;
+      font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 16px; font-size: .9rem; border-bottom: 1px solid rgba(42,42,58,.5); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(124,58,237,.05); }
+
+    /* PAGINATION */
+    .pagination { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 1.5rem; }
+    .page-btn {
+      padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); cursor: pointer; font-size: .9rem;
+      text-decoration: none; transition: all .2s;
+    }
+    .page-btn:hover, .page-btn.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
+    /* MISC */
+    .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+    .text-muted { color: var(--muted); }
+    .text-center { text-align: center; }
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: .5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: .5rem; }
+    .gap-3 { gap: 1rem; }
+    .justify-between { justify-content: space-between; }
+
+    /* SPINNER */
+    .spinner {
+      width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px;
+      transition: width .6s ease;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center; color: var(--muted); font-size: .85rem;
+      padding: 2rem; border-top: 1px solid var(--border); margin-top: 4rem;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      main { padding: 1rem; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="nav-brand">
+    <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+    InstaScan
+  </a>
+  <div class="nav-links">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}class="active"{% endif %}>
+        <i class="fas fa-chart-pie"></i> Dashboard
+      </a>
+      <a href="{{ url_for('predict') }}" {% if request.endpoint == 'predict' %}class="active"{% endif %}>
+        <i class="fas fa-magnifying-glass"></i> Analyze
+      </a>
+      <a href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}class="active"{% endif %}>
+        <i class="fas fa-clock-rotate-left"></i> History
+      </a>
+      <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}class="active"{% endif %}>
+        <i class="fas fa-circle-info"></i> About
+      </a>
+      <a href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}class="active"{% endif %}>
+        <i class="fas fa-envelope"></i> Contact
+      </a>
+      <a href="{{ url_for('logout') }}" class="btn-nav">
+        <i class="fas fa-right-from-bracket"></i> Logout
+      </a>
+    {% else %}
+      <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}class="active"{% endif %}>About</a>
+      <a href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}class="active"{% endif %}>Contact</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('signup') }}" class="btn-nav">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">
+          <i class="fas {% if cat == 'success' %}fa-circle-check{% elif cat == 'error' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <p>InstaScan &mdash; Instagram Fake Profile Detector &nbsp;|&nbsp; Powered by XGBoost ML</p>
+  <p class="mt-1">
+    <a href="{{ url_for('about') }}" style="color: var(--muted); text-decoration:none;">About</a> &nbsp;&middot;&nbsp;
+    <a href="{{ url_for('contact') }}" style="color: var(--muted); text-decoration:none;">Contact</a> &nbsp;&middot;&nbsp;
+    Developed by Suyash Magdum
+  </p>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
